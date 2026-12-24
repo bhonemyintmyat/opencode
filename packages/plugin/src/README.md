@@ -163,6 +163,33 @@ await ctx.tool.transform((tools) => {
 })
 ```
 
+A tool may omit the output schema. In that case `execute` returns only `content`, the model-facing text:
+
+```ts
+await ctx.tool.transform((tools) => {
+  tools.add({
+    name: "echo",
+    options: { codemode: false },
+    description: "Echo text",
+    input: Schema.Struct({ text: Schema.String }),
+    execute: async ({ text }) => ({ content: text }),
+  })
+})
+```
+
+Returning `output` without declaring an output schema is an error
+(`Tool result declared output without an output schema`). Declare an output schema and return both `output` and
+`content`, as above, or stay schemaless and return `content` only.
+
+To run a slash command programmatically, use `ctx.session.command`:
+
+```ts
+await ctx.session.command({ sessionID, name: "goal", text: "pause" })
+```
+
+A prompt or synthetic message whose text starts with `/` does not run a command — slash recognition is client-side —
+so `session.command` is the supported way for one plugin to drive another plugin's command.
+
 ## Reloading A Domain
 
 When data captured by a transform changes, reload the affected domain:
